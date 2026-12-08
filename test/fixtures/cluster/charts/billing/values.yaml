@@ -1,0 +1,15 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+image:
+  repository: registry.example/shop/billing
+  tag: "2.0"
+service:
+  type: LoadBalancer
+  port: 9000
+postgresql:
+  enabled: true
+env:
+  - name: LEDGER_URL
+    value: https://ledger.partner.example
+auth:
+  existingSecret: billing-auth
+  password: SENTINEL-HELM-PASSWORD

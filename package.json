@@ -1,0 +1,19 @@
+{
+  "name": "netblueprint-scanner",
+  "version": "0.1.0",
+  "description": "Reads a code repository's deployment files and writes a NetBlueprint scan file for import into NetBlueprint Forge. Copyright (c) 1998-2026 DigitalPrez, LLC.",
+  "private": true,
+  "author": "DigitalPrez, LLC",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "netblueprint-scan": "src/cli.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "scan": "node src/cli.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

@@ -1,0 +1,12 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+payments:
+  url: https://merchant:SENTINEL-USERINFO@api.payments.example/v1?key=SENTINEL-QUERY
+mail:
+  smtp:
+    host: smtp.mail.example
+    port: 587
+auth:
+  clientSecret: SENTINEL-CLIENT-SECRET
+  tokenUrl: https://login.identity.example/oauth2/token
+debug:
+  url: http://localhost:9999/

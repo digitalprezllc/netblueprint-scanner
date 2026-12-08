@@ -1,0 +1,10 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+# Only the scanner's code, its schema and its package file go into the image.
+*
+!package.json
+!LICENSE
+!NOTICE
+!src/
+!src/**
+!schema/
+!schema/**

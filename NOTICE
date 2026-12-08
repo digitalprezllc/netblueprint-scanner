@@ -1,0 +1,9 @@
+NetBlueprint Scanner
+Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this software except in compliance with the License. A copy is in the file
+LICENSE, and at https://www.apache.org/licenses/LICENSE-2.0
+
+This software has no third-party dependencies; it uses only Node.js and its
+built-in modules.

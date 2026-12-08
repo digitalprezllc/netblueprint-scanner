@@ -1,0 +1,8 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+apiVersion: v2
+name: billing
+version: 0.1.0
+dependencies:
+  - name: redis
+    version: 20.x.x
+    repository: oci://registry.example/charts

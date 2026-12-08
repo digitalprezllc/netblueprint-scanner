@@ -1,0 +1,34 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+# Synthetic test repository for the NetBlueprint scanner. Not a real system.
+services:
+  web:
+    build: ./web
+    ports:
+      - "8080:3000"
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:4000
+      NODE_ENV: production
+  api:
+    build:
+      context: ./api
+    expose:
+      - "4000"
+    environment:
+      - DATABASE_URL=postgres://shop:SENTINEL-URL-PASSWORD@db:5432/shop
+      - DB_PASSWORD=SENTINEL-DB-PASSWORD
+      - PAYMENTS_URL
+      - REDIS_HOST=cache
+    env_file: .env
+    secrets:
+      - stripe_key
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+  cache:
+    image: docker.io/library/redis:7-alpine
+secrets:
+  stripe_key:
+    file: ./stripe.txt

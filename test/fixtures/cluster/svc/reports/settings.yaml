@@ -1,0 +1,6 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+database:
+  host: orders-db
+  password: ${DB_PASSWORD}
+vault:
+  token: vault:secret/data/reports#token

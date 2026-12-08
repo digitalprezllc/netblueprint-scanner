@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:digitalprez:netblueprint:scan:1",
+  "$comment": "Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved. Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0",
+  "title": "NetBlueprint Scan File, Format 1",
+  "description": "What the NetBlueprint scanner found in one repository: services, their listening ports, connections between them, outbound calls, data stores, authentication and data store libraries, and a count of secret references by kind. It holds names only: never the value of a variable, a secret or a configuration setting. NetBlueprint Forge recognizes the file by its root key netblueprintScan and reads it into a draft whose every element is a suggestion.",
+  "type": "object",
+  "required": ["netblueprintScan", "scanner", "repository", "services", "dataStores", "connections", "outboundCalls", "authLibraries", "dataLibraries", "secretReferences", "files"],
+  "additionalProperties": false,
+  "properties": {
+    "netblueprintScan": { "description": "The format's version. This schema describes version 1.", "const": "1" },
+    "scanner": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "maxLength": 80 },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+][0-9A-Za-z.-]+)?$", "maxLength": 40 }
+      }
+    },
+    "scannedAt": { "description": "When the scan ran, in UTC. Left out when the scanner is asked for a file without a time.", "type": "string", "format": "date-time", "maxLength": 40 },
+    "repository": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": { "name": { "type": "string", "minLength": 1, "maxLength": 120 } }
+    },
+    "services": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/service" } },
+    "dataStores": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/dataStore" } },
+    "connections": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/connection" } },
+    "outboundCalls": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/outboundCall" } },
+    "authLibraries": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/authLibrary" } },
+    "dataLibraries": { "type": "array", "maxItems": 2000, "items": { "$ref": "#/$defs/dataLibrary" } },
+    "secretReferences": {
+      "description": "How many times the repository refers to a secret, by kind. Never a value.",
+      "type": "object",
+      "required": ["total", "byKind"],
+      "additionalProperties": false,
+      "properties": {
+        "total": { "type": "integer", "minimum": 0 },
+        "byKind": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "secret-value-in-file": { "description": "A variable or setting named as a secret, with a literal value in the repository.", "type": "integer", "minimum": 1 },
+            "secret-named-variable": { "description": "A variable or setting named as a secret, whose value is supplied at run time or is an example.", "type": "integer", "minimum": 1 },
+            "secret-store-reference": { "description": "A reference into a secret store (a vault, a cloud secrets manager, a secrets-store CSI volume, an ExternalSecret).", "type": "integer", "minimum": 1 },
+            "kubernetes-secret-reference": { "description": "A workload taking a Kubernetes Secret as a variable, all its variables, or a volume.", "type": "integer", "minimum": 1 },
+            "kubernetes-secret-manifest": { "description": "A Kubernetes Secret object in the repository.", "type": "integer", "minimum": 1 },
+            "sealed-secret": { "description": "A SealedSecret object (encrypted for one cluster) in the repository.", "type": "integer", "minimum": 1 },
+            "compose-secret": { "description": "A compose service taking a compose secret.", "type": "integer", "minimum": 1 },
+            "env-file-reference": { "description": "A compose service reading its variables from an environment file.", "type": "integer", "minimum": 1 },
+            "build-secret-mount": { "description": "A Dockerfile step mounting a build secret.", "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "required": ["read", "skipped"],
+      "additionalProperties": false,
+      "properties": {
+        "read": { "type": "integer", "minimum": 0 },
+        "skipped": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["reason", "count"],
+            "additionalProperties": false,
+            "properties": { "reason": { "type": "string", "maxLength": 200 }, "count": { "type": "integer", "minimum": 1 } }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 63 },
+    "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "source": { "description": "The repository file it was found in, relative to the repository's root, with forward slashes.", "type": "string", "maxLength": 1024 },
+    "port": {
+      "type": "object",
+      "required": ["port", "protocol", "exposure"],
+      "additionalProperties": false,
+      "properties": {
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "protocol": { "enum": ["tcp", "udp", "sctp"] },
+        "exposure": {
+          "description": "How far the port is reachable from, as the deployment files declare it: inside the deployment only, published on the host, a Kubernetes NodePort, a load balancer, or an ingress.",
+          "enum": ["internal", "published", "node-port", "load-balancer", "ingress"]
+        }
+      }
+    },
+    "common": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "$ref": "#/$defs/name" },
+        "image": { "description": "The container image's name, without registry, tag or digest.", "type": "string", "maxLength": 255 },
+        "namespace": { "description": "The Kubernetes namespace it is declared in.", "type": "string", "maxLength": 63 },
+        "networks": { "description": "The compose networks it is attached to.", "type": "array", "maxItems": 50, "items": { "type": "string", "maxLength": 63 } },
+        "ports": { "description": "The ports it listens on.", "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/port" } },
+        "sources": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/source" } }
+      }
+    },
+    "service": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object",
+      "required": ["id", "name", "ports", "sources", "secretReferences"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "secretReferences": { "description": "How many of the repository's secret references belong to this service.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "dataStore": {
+      "allOf": [{ "$ref": "#/$defs/common" }],
+      "type": "object",
+      "required": ["id", "name", "engine", "category", "ports", "sources"],
+      "unevaluatedProperties": false,
+      "properties": {
+        "engine": { "description": "The product, such as postgresql, redis or kafka.", "type": "string", "maxLength": 40 },
+        "category": { "enum": ["database", "cache", "search", "queue", "object-storage"] }
+      }
+    },
+    "connection": {
+      "description": "One part of the repository calling another, by ids of services or data stores.",
+      "type": "object",
+      "required": ["from", "to", "evidence", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "to": { "$ref": "#/$defs/id" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "evidence": { "enum": ["depends-on", "link", "environment", "config", "library", "chart-dependency"] },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+    "outboundCall": {
+      "description": "A call to something outside the repository: a host named in a configuration file, or only the name of a variable that holds an address.",
+      "type": "object",
+      "required": ["from", "evidence", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "from": { "$ref": "#/$defs/id" },
+        "host": { "description": "The host name or address only: no user, password, path or query.", "type": "string", "maxLength": 253 },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "scheme": { "type": "string", "maxLength": 40 },
+        "envName": { "description": "The variable's name. Its value is never written.", "type": "string", "maxLength": 120 },
+        "evidence": { "enum": ["config", "environment-name"] },
+        "source": { "$ref": "#/$defs/source" }
+      },
+      "oneOf": [{ "required": ["host"] }, { "required": ["envName"] }]
+    },
+    "authLibrary": {
+      "type": "object",
+      "required": ["service", "library", "ecosystem", "category", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "service": { "$ref": "#/$defs/id" },
+        "library": { "type": "string", "maxLength": 214 },
+        "ecosystem": { "enum": ["npm", "pypi", "go"] },
+        "category": { "enum": ["jwt", "oidc", "oauth2", "saml", "session", "password-hash", "identity-provider-sdk", "authorization"] },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    },
+    "dataLibrary": {
+      "type": "object",
+      "required": ["service", "library", "ecosystem", "engine", "category", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "service": { "$ref": "#/$defs/id" },
+        "library": { "type": "string", "maxLength": 214 },
+        "ecosystem": { "enum": ["npm", "pypi", "go"] },
+        "engine": { "type": "string", "maxLength": 40 },
+        "category": { "enum": ["database", "cache", "search", "queue", "object-storage"] },
+        "source": { "$ref": "#/$defs/source" }
+      }
+    }
+  }
+}

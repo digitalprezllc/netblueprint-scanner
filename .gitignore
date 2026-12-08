@@ -1,0 +1,4 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+node_modules/
+*.log
+netblueprint-scan.json

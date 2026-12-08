@@ -1,0 +1,1 @@
+{ "name": "lonely-api", "scripts": { "start": "node ." }, "dependencies": { "jose": "^5.0.0" } }

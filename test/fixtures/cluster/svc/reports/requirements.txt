@@ -1,0 +1,6 @@
+# Copyright (c) 1998-2026 DigitalPrez, LLC. All rights reserved.
+# reports service
+Django==5.1
+djangorestframework_simplejwt>=5.3  # tokens
+psycopg2-binary
+-r base.txt
