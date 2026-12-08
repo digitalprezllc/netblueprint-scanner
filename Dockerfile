@@ -17,6 +17,11 @@ LABEL org.opencontainers.image.title="NetBlueprint Scanner" \
       org.opencontainers.image.source="https://github.com/digitalprezllc/netblueprint-scanner" \
       org.opencontainers.image.version="0.1.0"
 
+# The scanner needs Node alone. npm, corepack and yarn come with the base image and carry their own
+# dependencies (npm's tar had 22 high findings on 2026-12-08), so they are taken out.
+RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
+
 WORKDIR /app
 COPY package.json LICENSE NOTICE ./
 COPY src ./src
